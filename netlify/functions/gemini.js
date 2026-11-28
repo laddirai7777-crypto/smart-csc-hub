@@ -49,8 +49,7 @@ exports.handler = async (event) => {
     };
   }
 
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
-
+  const models = ["gemini-3.8-flash"];
   async function tryGenerate(model, withSearch) {
     const body = { contents: [{ role: "user", parts }] };
     if (withSearch) {
