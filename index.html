@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Smart CSC Hub — ਗ੍ਰਾਹਕ ਸੇਵਾ ਕੇਂਦਰ & AI Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gurmukhi:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Gurmukhi', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .chat-msg p { margin-bottom: 0.4rem; }
+    .chat-msg ul, .chat-msg ol { padding-left: 1.2rem; margin-bottom: 0.4rem; }
+    .chat-msg li { list-style-type: disc; margin-bottom: 0.2rem; }
+    .pulse-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-lg flex items-center justify-center shrink-0 shadow">
+          CSC
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight truncate">Smart CSC Hub</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-300 font-medium truncate">ਗ੍ਰਾਹਕ ਸੇਵਾ ਕੇਂਦਰ • Kapurthala • 📞 6284497710</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openAdminModal()" title="Add Service / Job" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700 flex items-center gap-1">
+          <span>➕</span><span>Add</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-3 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+      <button id="tab-services" onclick="switchTab('services')" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition">
+        🏛️ Services (19+)
+      </button>
+      <button id="tab-jobs" onclick="switchTab('jobs')" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+        💼 Live Jobs
+      </button>
+      <button id="tab-tools" onclick="switchTab('tools')" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+        🛠️ CSC Tools
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- Quick AI Help Banner -->
+    <div class="mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white p-4 shadow-md border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full mb-1.5">
+          <span>🤖</span> AI Step-by-Step Guide (ਪੰਜਾਬੀ • हिंदी • EN)
+        </div>
+        <h2 class="font-bold text-sm sm:text-base leading-snug">ਕੋਈ ਵੀ ਸਰਕਾਰੀ ਫਾਰਮ ਭਰਨ ਵਿੱਚ ਅੜ ਗਏ?</h2>
+        <p class="text-xs text-slate-300 mt-0.5">ਬੋਲ ਕੇ ਪੁੱਛੋ ਜਾਂ Error ਦਾ Screenshot ਭੇਜੋ — AI ਸਟੈੱਪ-ਬਾਈ-ਸਟੈੱਪ ਦੱਸੇਗਾ।</p>
+      </div>
+      <button onclick="openAIDrawer()" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+        💬 Ask AI Guide
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: SERVICES ==================== -->
+    <section id="view-services">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 mb-4 space-y-2.5">
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <input id="serviceSearch" type="text" oninput="renderServices()" placeholder="Search service... (Aadhaar, PAN, Fard, Ration, Pension, DL)" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+        </div>
+        <div id="categoryFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2: LIVE JOBS ==================== -->
+    <section id="view-jobs" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5">
+              <span>⚡</span> Live Sarkari & Private Jobs (AI Auto-Update)
+            </h2>
+            <p class="text-xs text-slate-500">Gemini AI + Google Search naal rozana naviyan bhartiyan labho.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer">
+            <input id="autoRefreshToggle" type="checkbox" onchange="toggleAutoRefresh()" class="accent-emerald-600 w-4 h-4">
+            <span>Daily Auto-Refresh</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="jobScope" class="px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">🇮🇳 All Sarkari + Private (Punjab & India)</option>
+            <option value="punjab_govt">🏛️ Punjab Sarkari Jobs (PSSSB, Police, etc.)</option>
+            <option value="central_govt">🇮🇳 Central Govt Jobs (SSC, Railway, GDS)</option>
+            <option value="punjab_private">🏢 Punjab / Chandigarh Private Jobs</option>
+            <option value="wfh">💻 Work From Home / Remote Jobs</option>
+          </select>
+          <input id="jobKeyword" type="text" placeholder="Keyword (e.g. 12th pass, computer, driver)" class="px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="fetchJobsBtn" onclick="fetchLiveJobs()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <span>🔄</span><span>Live Jobs Update (AI)</span>
+          </button>
+        </div>
+        <div id="jobsStatus" class="text-xs text-slate-500 mt-2"></div>
+      </div>
+
+      <div id="liveJobsSection" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-emerald-800 uppercase tracking-wide">✨ AI Live Updated Jobs</h3>
+          <button onclick="clearLiveJobs()" class="text-xs text-rose-600 font-semibold hover:underline">Clear</button>
+        </div>
+        <div id="liveJobsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="font-extrabold text-sm text-slate-700 uppercase tracking-wide">📌 Top Sarkari & Private Job Portals</h3>
+        <div id="curatedJobsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: OFFLINE CSC TOOLS ==================== -->
+    <section id="view-tools" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900">🖼️ Photo & Signature Resizer (Offline)</h2>
+          <p class="text-xs text-slate-500">PAN, Passport, SSC ya Punjab forms layi exact pixel te KB size banao — 100% private.</p>
+        </div>
+
+        <input id="resizeInput" type="file" accept="image/*" onchange="loadResizeImage(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="applyPreset(213, 213, 75)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">PAN Photo (213×213)</button>
+          <button onclick="applyPreset(400, 200, 70)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">PAN Sign (400×200)</button>
+          <button onclick="applyPreset(413, 531, 80)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">Passport (35×45mm)</button>
+          <button onclick="applyPreset(300, 300, 65)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">Govt Form (300×300)</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Width (px)</label>
+            <input id="resW" type="number" value="213" oninput="updateResizedPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Height (px)</label>
+            <input id="resH" type="number" value="213" oninput="updateResizedPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Quality (<span id="qualVal">80</span>%)</label>
+            <input id="resQ" type="range" min="10" max="100" value="80" oninput="document.getElementById('qualVal').textContent=this.value; updateResizedPreview()" class="w-full mt-3 accent-emerald-600" />
+          </div>
+        </div>
+
+        <div id="resizePreviewBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img id="resizedPreviewImg" class="w-20 h-20 object-contain rounded-lg border bg-white" />
+            <div class="text-xs space-y-1">
+              <div class="font-bold text-slate-800">Ready to Download</div>
+              <div id="resizedInfo" class="text-emerald-700 font-bold"></div>
+            </div>
+          </div>
+          <a id="downloadResizedBtn" download="csc-resized.jpg" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow">⬇️ Download JPG</a>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900">📄 Images to PDF Converter (Multi-Page)</h2>
+          <p class="text-xs text-slate-500">Aadhaar front/back, DMC ya documents nu iko PDF ch jodo (order vi badal sakde ho).</p>
+        </div>
+
+        <input id="pdfInput" type="file" accept="image/*" multiple onchange="addPdfImages(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+
+        <div id="pdfPreviewList" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="generatePDF()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow">📥 Create & Download PDF</button>
+          <button onclick="clearPdfImages()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">🗑️ Clear All</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-8 pb-8 text-center text-xs text-slate-500 space-y-1">
+      <p class="font-bold text-slate-700">Smart CSC Hub • ਗ੍ਰਾਹਕ ਸੇਵਾ ਕੇਂਦਰ, Kapurthala • 📞 6284497710</p>
+      <p>Disclaimer: Eh website sirf official sarkari portals de links te AI guide dindi hai. Saare forms official government websites te hi bhare jaande han.</p>
+    </footer>
+  </main>
+
+  <!-- ==================== FLOATING AI BUTTON ==================== -->
+  <button onclick="openAIDrawer()" class="fixed bottom-5 right-4 z-40 pulse-ring bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 border-2 border-white">
+    <span class="text-lg">🤖</span>
+    <span>AI Madad</span>
+  </button>
+
+  <!-- ==================== SERVICE DETAIL MODAL ==================== -->
+  <div id="serviceModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white p-4 flex items-start justify-between gap-3">
+        <div>
+          <span id="modalCat" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"></span>
+          <h3 id="modalTitle" class="font-extrabold text-lg leading-tight mt-0.5"></h3>
+        </div>
+        <button onclick="closeServiceModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 pb-8">
+        <div class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Official Government Portal</div>
+            <div id="modalUrlText" class="text-xs font-mono text-blue-700 truncate"></div>
+          </div>
+          <button onclick="copyCurrentUrl()" class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">📋 Copy</button>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-sm text-slate-900 mb-2">📋 Required Documents (Tick karo)</h4>
+          <div id="modalDocs" class="space-y-1.5"></div>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-sm text-slate-900 mb-2">✅ Step-by-Step Process</h4>
+          <ol id="modalSteps" class="space-y-2 text-xs sm:text-sm text-slate-700"></ol>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+          🔒 <strong>Security Note:</strong> Official sarkari portal naye tab vich sidha khulega taan jo tuhada OTP te personal data 100% safe rahe.
+        </div>
+
+        <div class="space-y-2 pt-1 pb-6">
+          <a id="modalOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 rounded-xl shadow flex items-center justify-center gap-2">
+            <span>🌐 Open Official Portal</span><span>↗</span>
+          </a>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyDocsForWhatsApp()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl border border-slate-200">
+              📲 Copy Docs (WhatsApp)
+            </button>
+            <button onclick="askAIAboutCurrentService()" class="bg-slate-900 hover:bg-slate-800 text-emerald-300 font-bold text-xs py-2.5 rounded-xl">
+              🤖 Ask AI Guide
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI ASSISTANT DRAWER ==================== -->
+  <div id="aiDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="bg-slate-900 text-white p-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center">🤖</div>
+          <div>
+            <h3 class="font-extrabold text-sm leading-tight">CSC AI Step-by-Step Guide</h3>
+            <p class="text-[11px] text-emerald-300">Error Screenshot + Voice Madad</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="aiLang" class="bg-slate-800 text-white text-xs font-bold px-2 py-1.5 rounded-lg border border-slate-700">
+            <option value="Punjabi (Gurmukhi or Roman Punjabi matching user)">ਪੰਜਾਬੀ</option>
+            <option value="Hindi">हिंदी</option>
+            <option value="English">English</option>
+          </select>
+          <button onclick="closeAIDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">✕</button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50">
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3 text-xs sm:text-sm text-slate-800 shadow-sm">
+          <p class="font-bold text-emerald-700 mb-1">Sat Sri Akal! 🙏 Main tuhada CSC AI Guide haan.</p>
+          <p>Tusi koi vi sawal type ya bol ke puchh sakde ho, ya kisi error da <strong>screenshot (📷)</strong> bhej sakde ho — main step-by-step hal dassanga!</p>
+        </div>
+      </div>
+
+      <div id="chatImgPreviewBar" class="hidden px-3 py-2 bg-emerald-50 border-t border-emerald-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img id="chatImgThumb" class="w-10 h-10 object-cover rounded-lg border" />
+          <span class="text-xs font-bold text-emerald-800">Screenshot attached</span>
+        </div>
+        <button onclick="clearChatImage()" class="text-xs font-bold text-rose-600">Remove ✕</button>
+      </div>
+
+      <div class="p-3 bg-white border-t border-slate-200 pb-6">
+        <div class="flex items-center gap-1.5">
+          <label title="Upload Error Screenshot" class="w-10 h-10 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer text-lg">
+            📷
+            <input id="chatImageInput" type="file" accept="image/*" class="hidden" onchange="handleChatImage(event)" />
+          </label>
+          <button id="micBtn" onclick="toggleVoiceInput()" title="Bol ke puchho" class="w-10 h-10 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-lg">
+            🎙️
+          </button>
+          <input id="chatInput" type="text" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Puchho: PAN / Residence / Error..." class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="sendBtn" onclick="sendChatMessage()" class="px-4 h-10 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN / ADD CUSTOM MODAL ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+        <h3 class="font-extrabold text-base">➕ Add New Portal / Job</h3>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-800 font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs sm:text-sm">
+        <select id="addType" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-bold">
+          <option value="service">🏛️ Add Sarkari / CSC Service</option>
+          <option value="job">💼 Add Sarkari / Private Job</option>
+        </select>
+        <input id="addTitle" type="text" placeholder="Title (e.g. Punjab Police Constable)" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200" />
+        <input id="addUrl" type="url" placeholder="Official URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200" />
+        <input id="addSub" type="text" placeholder="Category / Last Date / Qualification" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200" />
+        <textarea id="addDocs" rows="2" placeholder="Documents (comma separated: Aadhaar, Photo, 12th DMC)" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200"></textarea>
+        <button onclick="saveCustomItem()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">✅ Add to Website</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-emerald-500/40"></div>
+
+  <script>
+    // ==================== DATA: 19+ OFFICIAL SERVICES ====================
+    const DEFAULT_SERVICES = [
+      { id: 'aadhaar', icon: '🪪', cat: 'Identity', title: 'Aadhaar Services (myAadhaar)', desc: 'Download e-Aadhaar, Address Update, Order PVC Card, Status Check', url: 'https://myaadhaar.uidai.gov.in/', docs: ['Aadhaar Number (Mobile Linked)', 'Valid Address Proof (Electricity Bill / Voter ID / Passport / Bank Passbook)'], steps: ['Official myAadhaar portal kholo te Login te click karo.', '12-digit Aadhaar number te Captcha bhar ke OTP verify karo.', 'Jo service chahidi hai (Download / Address Update / PVC) select karo.', 'Document PDF (<2 MB) upload karke fee pay karo te SRN receipt save kar lao.'] },
+      { id: 'pan_nsdl', icon: '💳', cat: 'Identity', title: 'PAN Card Apply & Correction (NSDL)', desc: 'New PAN (Form 49A), Name/DOB Correction, Reprint PAN via Protean', url: 'https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html', docs: ['Aadhaar Card', '2 Passport Photos (213×213px)', 'Signature Scan', 'Active Email & Mobile'], steps: ['NSDL/Protean portal te New PAN (Form 49A) ya Changes/Correction chuno.', 'Basic details bhar ke Token Number note kar lao.', 'e-KYC (Aadhaar OTP) ya Scan-based e-Sign option select karo.', 'Photo, Sign te Aadhaar PDF upload karke ₹107 fee pay karo te slip print karo.'] },
+      { id: 'pan_uti', icon: '🧾', cat: 'Identity', title: 'PAN Card Portal (UTIITSL)', desc: 'UTIITSL New PAN, PAN Track, Download e-PAN & Corrections', url: 'https://www.pan.utiitsl.com/', docs: ['Aadhaar Card', 'Passport Photo & Signature', 'Email ID & Mobile'], steps: ['UTIITSL PAN Services portal kholo.', 'Apply New PAN ya Change/Correction option select karo.', 'Details bhar ke documents upload karo te acknowledgement save karo.'] },
+      { id: 'voter', icon: '🗳️', cat: 'Identity', title: 'Voter ID Card (ECI Portal)', desc: 'New Voter Registration (Form 6), Correction (Form 8), e-EPIC Download', url: 'https://voters.eci.gov.in/', docs: ['Passport Photo', 'Age Proof (Birth Cert / 10th DMC / Aadhaar)', 'Address Proof (Aadhaar / Electricity Bill)'], steps: ['Voters.eci.gov.in te Sign Up / Login karo.', 'New Voter layi Form 6 ya Correction layi Form 8 select karo.', 'Details bhar ke photo & proof upload karo te Reference ID save karo.'] },
+      { id: 'passport', icon: '🛂', cat: 'Identity', title: 'Passport Seva (India)', desc: 'New Passport, Renewal, Police Clearance (PCC), Appointment Booking', url: 'https://www.passportindia.gov.in/', docs: ['Aadhaar Card', '10th DMC (for ECNR)', 'PAN Card / Voter ID', 'Old Passport (for Renewal)'], steps: ['Passport Seva portal te New User Register / Login karo.', 'Apply for Fresh Passport / Re-issue click karo.', 'Form bhar ke PSK/POPSK appointment book karo te fee pay karo.'] },
+      { id: 'digilocker', icon: '🔐', cat: 'Identity', title: 'DigiLocker Official', desc: 'Download Verified 10th/12th DMC, Aadhaar, DL, RC & Certificates', url: 'https://www.digilocker.gov.in/', docs: ['Aadhaar Number', 'Linked Mobile Number for OTP'], steps: ['DigiLocker kholo te Sign In / Sign Up karo.', 'Search Documents vich PSEB, CBSE, UIDAI ya Parivahan select karo.', 'Roll number / ID pa ke verified PDF download karo.'] },
+      { id: 'esewa_pb', icon: '🏛️', cat: 'Punjab Seva', title: 'e-Sewa Punjab (Residence / Caste / Income)', desc: 'Punjab Residence, SC/BC Caste, Income, Rural Area & Marriage Cert', url: 'https://esewa.punjab.gov.in/', docs: ['Aadhaar Card', 'Self-Declaration Form', 'Patwari / Sarpanch / MC Report', 'Passport Photo', 'Ration Card / Voter ID'], steps: ['e-Sewa Punjab / Connect Punjab portal te login karo.', 'Service select karo (Residence / Caste / Income).', 'Form bhar ke scanned self-declaration te report PDF upload karo.', 'Fee pay karke Application ID track karan layi save karo.'] },
+      { id: 'jamabandi', icon: '🌾', cat: 'Punjab Seva', title: 'Jamabandi / Fard Punjab (PLRS)', desc: 'Check Land Record, Khasra/Khewat Fard, Registry & Mutation Status', url: 'https://jamabandi.punjab.gov.in/', docs: ['District, Tehsil, Village Name', 'Khewat / Khasra Number ya Owner Name'], steps: ['Jamabandi Punjab portal kholo.', 'District, Tehsil, Village te Year select karo.', 'Owner Name ya Khewat number naal apni Fard check/print karo.'] },
+      { id: 'ration', icon: '🍚', cat: 'Punjab Seva', title: 'Punjab Smart Ration Card (e-PDS)', desc: 'Ration Card Status, Member List, e-KYC & Fair Price Shop Info', url: 'https://epos.punjab.gov.in/', docs: ['Aadhaar Cards of all family members', 'Ration Card Number / RC ID'], steps: ['e-PDS Punjab portal kholo.', 'RC Details option te click karo.', 'Ration Card number ya Aadhaar pa ke family members te status check karo.'] },
+      { id: 'pension', icon: '👴', cat: 'Punjab Seva', title: 'Punjab Pension (Budhapa / Vidhwa)', desc: 'Old Age, Widow, Dependent & Disability Pension Apply & Status', url: 'https://sswcd.punjab.gov.in/', docs: ['Aadhaar Card', 'Bank Passbook (Aadhaar Seeded)', 'Age Proof / Income Self-Declaration', 'Passport Photo'], steps: ['SSWCD Punjab / e-Sewa portal kholo.', 'Pension scheme select karke applicant te bank details bharo.', 'Documents upload karke acknowledgement receipt save karo.'] },
+      { id: 'crs_birth', icon: '👶', cat: 'Punjab Seva', title: 'Birth & Death Certificate (CRS)', desc: 'Apply / Verify Birth & Death Registration Certificate Online', url: 'https://dc.crsorgi.gov.in/', docs: ['Hospital Discharge Slip', 'Parents Aadhaar Cards', 'Marriage Proof / Affidavit'], steps: ['CRS Official portal te login / register karo.', 'Birth ya Death Registration option chuno.', 'Hospital/Parent details bhar ke certificate download ya verify karo.'] },
+      { id: 'parivahan', icon: '🚗', cat: 'Transport', title: 'Driving Licence & RC (Parivahan)', desc: 'Learner Licence (LL), Permanent DL, Renewal, RC Transfer & Status', url: 'https://parivahan.gov.in/', docs: ['Aadhaar Card', 'Age & Address Proof', 'Passport Photo & Sign', 'Medical Form 1A (if 40+ yrs)'], steps: ['Parivahan Sewa kholo te Driving License Related Services chuno.', 'State "Punjab" select karo.', 'Apply for Learner/Driving Licence click karke e-KYC naal form bharo.'] },
+      { id: 'echallan', icon: '🚦', cat: 'Transport', title: 'Traffic e-Challan Check & Pay', desc: 'Check Pending Vehicle Challan & Pay Online Instantly', url: 'https://echallan.parivahan.gov.in/', docs: ['Vehicle Number (PB09...) + Last 5 digits of Chassis/Engine No.'], steps: ['e-Challan Parivahan portal kholo.', 'Challan Number, Vehicle Number ya DL Number enter karo.', 'Pending challan vekh ke UPI/Card naal online pay karo.'] },
+      { id: 'pspcl', icon: '⚡', cat: 'Bills & Banking', title: 'PSPCL Electricity Bill & Meter', desc: 'Check/Pay Punjab Bijli Bill, Download Receipt, New Meter Apply', url: 'https://billpayment.pspcl.in/', docs: ['10-digit PSPCL Account Number', 'Mobile Number'], steps: ['PSPCL Bill Payment portal kholo.', 'Account Number enter karke bill amount check karo.', 'UPI / NetBanking naal pay karke receipt download karo.'] },
+      { id: 'pmkisan', icon: '🚜', cat: 'Bills & Banking', title: 'PM-Kisan Samman Nidhi', desc: 'e-KYC, Beneficiary Status, New Farmer Registration, Installment Check', url: 'https://pmkisan.gov.in/', docs: ['Aadhaar Card', 'Land Jamabandi/Fard Copy', 'Aadhaar Linked Bank Account'], steps: ['PM-Kisan portal kholo.', 'Know Your Status ya e-KYC option te click karo.', 'Registration number / Aadhaar OTP naal status check ya update karo.'] },
+      { id: 'ayushman', icon: '🏥', cat: 'Bills & Banking', title: 'Ayushman Card / Sarbat Sehat Bima', desc: 'Check Eligibility, Do e-KYC & Download ₹5 Lakh Health Card', url: 'https://beneficiary.nha.gov.in/', docs: ['Aadhaar Card', 'Ration Card / Family ID', 'Mobile Number for OTP'], steps: ['Beneficiary NHA portal kholo te Beneficiary Login karo.', 'State Punjab + District + Aadhaar/Ration Card naal search karo.', 'e-KYC poora karke Ayushman Card PDF download karo.'] },
+      { id: 'csc_portal', icon: '🏦', cat: 'Bills & Banking', title: 'CSC Digital Seva Portal', desc: 'VLE Login for AEPS, Insurance, Bill Pay, PMGDISHA & G2C Services', url: 'https://digitalseva.csc.gov.in/', docs: ['CSC VLE ID & Password', 'Biometric Device (for AEPS)'], steps: ['Digital Seva portal kholo te Login te click karo.', 'CSC ID te password bhar ke dashboard access karo.'] },
+      { id: 'psssb', icon: '📢', cat: 'Jobs & Edu', title: 'PSSSB Punjab Sarkari Jobs', desc: 'Punjab Clerk, Patwari, Forest Guard, Excise & Latest Govt Recruitment', url: 'https://sssb.punjab.gov.in/', docs: ['10th/12th/Graduation DMC', 'Punjabi Pass Certificate', 'Caste/Residence Cert', 'Photo & Sign'], steps: ['PSSSB official site kholo te Online Applications te jao.', 'Advertisement padh ke New Registration karo.', 'Form bhar ke documents upload karo te fee pay karo.'] },
+      { id: 'nsp', icon: '🎓', cat: 'Jobs & Edu', title: 'National Scholarship Portal (NSP)', desc: 'Pre-Matric, Post-Matric & Central/State Student Scholarships', url: 'https://scholarships.gov.in/', docs: ['Aadhaar Card', 'Previous Marksheet', 'Income & Caste Certificate', 'Bank Passbook', 'Bonafide Cert'], steps: ['NSP portal te OTR (One Time Registration) karo.', 'Login karke apni scholarship scheme select karo.', 'Form bhar ke school/college verification layi submit karo.'] }
+    ];
+
+    const CURATED_JOBS = [
+      { title: 'PSSSB Punjab Recruitment (Clerk / Patwari / Technical)', type: 'Punjab Sarkari', qual: '12th / Graduation + Punjabi', url: 'https://sssb.punjab.gov.in/OnlineApps.html', note: 'Check latest active advertisements & last dates on official portal.' },
+      { title: 'Punjab Police Recruitment Portal', type: 'Punjab Sarkari', qual: '12th Pass / Graduation', url: 'https://www.punjabpolice.gov.in/', note: 'Constable, Sub-Inspector & Technical Cadre bharti updates.' },
+      { title: 'India Post GDS / BPM Recruitment', type: 'Central Govt', qual: '10th Pass (No Exam - Merit)', url: 'https://indiapostgdsonline.gov.in/', note: 'Punjab Circle Gramin Dak Sevak & Branch Postmaster posts.' },
+      { title: 'Indian Army Agniveer Recruitment', type: 'Central Govt', qual: '8th / 10th / 12th Pass', url: 'https://joinindianarmy.nic.in/', note: 'GD, Clerk, Technical & Tradesman online registration.' },
+      { title: 'PGRKAM Punjab (Ghar Ghar Rozgar — Govt & Private)', type: 'Punjab Govt + Private', qual: '10th / 12th / ITI / Graduate', url: 'https://www.pgrkam.com/', note: 'Punjab Sarkari te verified Private company jobs & Rozgar Melas.' },
+      { title: 'National Career Service (NCS — Verified Private Jobs)', type: 'Private / All India', qual: 'All Qualifications', url: 'https://www.ncs.gov.in/', note: 'Govt of India verified Private Jobs (Jalandhar, Ludhiana, Chandigarh, WFH).' },
+      { title: 'PM Vishwakarma Yojana (₹15,000 Toolkit + Loan)', type: 'Govt Scheme', qual: 'Artisans / 18+ Years', url: 'https://pmvishwakarma.gov.in/', note: 'Free skill training, toolkit voucher & low-interest business loan.' }
+    ];
+
+    // ==================== STATE ====================
+    let selectedCategory = 'All';
+    let currentService = null;
+    let chatImageBase64 = null;
+    let chatImageMime = null;
+    let pdfImages = [];
+    let loadedResizeImg = null;
+    let recognition = null;
+
+    function getCustomServices() {
+      try { return JSON.parse(localStorage.getItem('csc_custom_services') || '[]'); } catch { return []; }
+    }
+    function getCustomJobs() {
+      try { return JSON.parse(localStorage.getItem('csc_custom_jobs') || '[]'); } catch { return []; }
+    }
+    function getAllServices() { return [...getCustomServices(), ...DEFAULT_SERVICES]; }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      ['services', 'jobs', 'tools'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition';
+        } else {
+          btn.className = 'tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+        }
+      });
+      if (tab === 'jobs') checkDailyAutoRefresh();
+    }
+
+    // ==================== RENDER SERVICES ====================
+    function renderCategories() {
+      const all = getAllServices();
+      const cats = ['All', ...new Set(all.map(s => s.cat))];
+      document.getElementById('categoryFilters').innerHTML = cats.map(c => `
+        <button onclick="selectedCategory='${c}'; renderCategories(); renderServices();"
+          class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${selectedCategory === c ? 'bg-slate-900 text-emerald-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+          ${c}
+        </button>
+      `).join('');
+    }
+
+    function renderServices() {
+      const q = (document.getElementById('serviceSearch').value || '').toLowerCase().trim();
+      const list = getAllServices().filter(s => {
+        const matchCat = selectedCategory === 'All' || s.cat === selectedCategory;
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const grid = document.getElementById('servicesGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm">Koi service nahi mili. Upar "Ask AI Guide" ton puchho!</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(s => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-400 transition flex flex-col justify-between gap-3">
+          <div onclick="openServiceModal('${s.id}')" class="cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">${s.icon || '🏛️'}</div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${s.cat}</span>
+            </div>
+            <h3 class="font-extrabold text-sm sm:text-base text-slate-900 mt-2.5 leading-snug">${s.title}</h3>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-2">${s.desc}</p>
+          </div>
+          <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-xl text-center">
+              Open Portal ↗
+            </a>
+            <button onclick="openServiceModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+              Docs & Steps
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== SERVICE MODAL ====================
+    function openServiceModal(id) {
+      const s = getAllServices().find(x => x.id === id);
+      if (!s) return;
+      currentService = s;
+      document.getElementById('modalCat').textContent = s.cat;
+      document.getElementById('modalTitle').textContent = s.title;
+      document.getElementById('modalUrlText').textContent = s.url;
+      document.getElementById('modalOpenLink').href = s.url;
+
+      document.getElementById('modalDocs').innerHTML = (s.docs || []).map(d => `
+        <label class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs sm:text-sm">
+          <input type="checkbox" class="mt-0.5 accent-emerald-600 w-4 h-4 shrink-0" />
+          <span class="text-slate-800">${d}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('modalSteps').innerHTML = (s.steps || []).map((st, i) => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <span>${st}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('serviceModal').classList.remove('hidden');
+    }
+    function closeServiceModal() { document.getElementById('serviceModal').classList.add('hidden'); }
+    function copyCurrentUrl() {
+      if (!currentService) return;
+      navigator.clipboard.writeText(currentService.url);
+      showToast('✅ Portal link copied!');
+    }
+    function copyDocsForWhatsApp() {
+      if (!currentService) return;
+      const text = `*${currentService.title}*\n📋 Required Documents:\n` +
+        currentService.docs.map(d => `✅ ${d}`).join('\n') +
+        `\n\n🌐 Official Link: ${currentService.url}\n📞 ਗ੍ਰਾਹਕ ਸੇਵਾ ਕੇਂਦਰ (Kapurthala): 6284497710`;
+      navigator.clipboard.writeText(text);
+      showToast('📲 WhatsApp checklist copied!');
+    }
+    function askAIAboutCurrentService() {
+      if (!currentService) return;
+      const title = currentService.title;
+      closeServiceModal();
+      openAIDrawer(`Mainu "${title}" online apply karan da poora step-by-step tarika daso.`);
+    }
+
+    // ==================== NETLIFY BACKEND GEMINI CALL ====================
+    async function callBackendGemini(parts, useSearch = false) {
+      const res = await fetch('/.netlify/functions/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ parts, useSearch })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Server Error (${res.status})`);
+      }
+      return data.text;
+    }
+
+    // ==================== CURATED & LIVE JOBS ====================
+    function renderCuratedJobs() {
+      const all = [...getCustomJobs(), ...CURATED_JOBS];
+      document.getElementById('curatedJobsGrid').innerHTML = all.map(j => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${j.type.includes('Private') ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}">${j.type}</span>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-2">${j.title}</h4>
+            <p class="text-xs text-slate-600 mt-1"><strong>Qualification:</strong> ${j.qual || 'Check portal'}</p>
+            <p class="text-xs text-slate-500 mt-1">${j.note || ''}</p>
+          </div>
+          <div class="flex gap-1.5 pt-2 border-t border-slate-100">
+            <a href="${j.url}" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-xl text-center">Apply Official ↗</a>
+            <button onclick="openAIDrawer('Mainu ${j.title.replace(/'/g, '')} layi apply karan da step-by-step tarika te documents daso.')" class="px-3 py-2 rounded-xl bg-slate-900 text-emerald-300 font-bold text-xs">🤖 Ask AI</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSavedLiveJobs() {
+      const saved = JSON.parse(localStorage.getItem('csc_live_jobs') || 'null');
+      const sec = document.getElementById('liveJobsSection');
+      const grid = document.getElementById('liveJobsGrid');
+      const status = document.getElementById('jobsStatus');
+      if (!saved || !saved.jobs || !saved.jobs.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      status.textContent = `Last AI Update: ${saved.updatedAt}`;
+      grid.innerHTML = saved.jobs.map(j => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${j.type || 'Job'}</span>
+              <span class="text-[11px] font-bold text-rose-600">📅 ${j.lastDate || 'Check Site'}</span>
+            </div>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-1.5">${j.title}</h4>
+            <p class="text-xs text-slate-600 mt-1"><strong>Org:</strong> ${j.org || 'Official'} • <strong>Qual:</strong> ${j.qualification || 'Check'}</p>
+            <p class="text-xs text-slate-500 mt-1">${j.summary || ''}</p>
+          </div>
+          <div class="flex gap-1.5 pt-2 border-t border-slate-100">
+            <a href="${j.url || 'https://www.ncs.gov.in/'}" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-xl text-center">Apply Official ↗</a>
+            <button onclick="openAIDrawer('Mainu ${(j.title || '').replace(/'/g, '')} apply karan da tarika daso.')" class="px-3 py-2 rounded-xl bg-slate-900 text-emerald-300 font-bold text-xs">🤖 Ask AI</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearLiveJobs() {
+      localStorage.removeItem('csc_live_jobs');
+      renderSavedLiveJobs();
+      document.getElementById('jobsStatus').textContent = '';
+    }
+
+    function toggleAutoRefresh() {
+      const checked = document.getElementById('autoRefreshToggle').checked;
+      localStorage.setItem('csc_auto_refresh_jobs', checked ? '1' : '0');
+      showToast(checked ? '✅ Daily Auto-Refresh ON' : 'Auto-Refresh OFF');
+    }
+
+    function checkDailyAutoRefresh() {
+      const on = localStorage.getItem('csc_auto_refresh_jobs') === '1';
+      document.getElementById('autoRefreshToggle').checked = on;
+      if (!on) return;
+      const saved = JSON.parse(localStorage.getItem('csc_live_jobs') || 'null');
+      const today = new Date().toDateString();
+      if (!saved || saved.day !== today) {
+        fetchLiveJobs();
+      }
+    }
+
+    async function fetchLiveJobs() {
+      const btn = document.getElementById('fetchJobsBtn');
+      const status = document.getElementById('jobsStatus');
+      const scope = document.getElementById('jobScope').value;
+      const kw = document.getElementById('jobKeyword').value.trim();
+
+      const scopeMap = {
+        all: 'latest Punjab Government sarkari jobs and Punjab/Chandigarh private company jobs in India right now',
+        punjab_govt: 'latest Punjab Government sarkari jobs (PSSSB, Punjab Police, PSPCL, PPSC, Punjab schools/hospitals) open right now',
+        central_govt: 'latest Central Government jobs in India (SSC, Railway, India Post GDS, Banking, Army) open right now',
+        punjab_private: 'latest verified private sector jobs in Jalandhar, Kapurthala, Ludhiana, Mohali and Chandigarh',
+        wfh: 'latest genuine Work From Home and Remote jobs in India for 12th pass and graduates'
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>Searching Live...</span>';
+      status.textContent = 'Gemini AI Google Search naal naviyan jobs labh reha hai...';
+
+      const prompt = `Find 6 currently active or very recent ${scopeMap[scope]} ${kw ? 'matching keyword: ' + kw : ''}.
+Return ONLY a valid JSON array (no markdown fences) where each item has keys:
+"title", "org", "type" (Sarkari or Private), "qualification", "lastDate", "url" (official website URL starting with https://), "summary" (short 1-line Punjabi/English summary).`;
+
+      try {
+        const data = await callBackendGemini([{ text: prompt }], true);
+        const raw = data.replace(/```json|```/g, '').trim();
+        const start = raw.indexOf('[');
+        const end = raw.lastIndexOf(']');
+        if (start === -1 || end === -1) throw new Error('Invalid JSON response');
+        const jobs = JSON.parse(raw.slice(start, end + 1));
+        localStorage.setItem('csc_live_jobs', JSON.stringify({
+          jobs,
+          day: new Date().toDateString(),
+          updatedAt: new Date().toLocaleString()
+        }));
+        renderSavedLiveJobs();
+        showToast(`✅ ${jobs.length} live jobs updated!`);
+      } catch (err) {
+        status.textContent = '⚠️ Error: ' + err.message;
+        showToast('❌ Jobs update failed.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔄</span><span>Live Jobs Update (AI)</span>';
+      }
+    }
+
+    // ==================== AI CHAT DRAWER ====================
+    function openAIDrawer(prefill = '') {
+      document.getElementById('aiDrawer').classList.remove('hidden');
+      if (prefill) {
+        document.getElementById('chatInput').value = prefill;
+        sendChatMessage();
+      }
+    }
+    function closeAIDrawer() { document.getElementById('aiDrawer').classList.add('hidden'); }
+
+    function handleChatImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      chatImageMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        chatImageBase64 = dataUrl.split(',')[1];
+        document.getElementById('chatImgThumb').src = dataUrl;
+        document.getElementById('chatImgPreviewBar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+    function clearChatImage() {
+      chatImageBase64 = null;
+      chatImageMime = null;
+      document.getElementById('chatImageInput').value = '';
+      document.getElementById('chatImgPreviewBar').classList.add('hidden');
+    }
+
+    function appendChatMsg(role, htmlText, plainTextForSpeech = '') {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      if (role === 'user') {
+        div.className = 'ml-8 bg-emerald-600 text-white rounded-2xl rounded-tr-sm p-3 text-xs sm:text-sm shadow-sm';
+        div.innerHTML = htmlText;
+      } else {
+        div.className = 'mr-4 bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm p-3 text-xs sm:text-sm shadow-sm chat-msg';
+        div.innerHTML = `<div>${htmlText}</div>` + (plainTextForSpeech ? `
+          <div class="mt-2 pt-2 border-t border-slate-100 flex justify-end">
+            <button onclick="speakText(this.dataset.txt)" data-txt="${plainTextForSpeech.replace(/"/g, '&quot;')}" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg hover:bg-emerald-100">🔊 Suno (Listen)</button>
+          </div>` : '');
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function formatSimpleMarkdown(text) {
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text && !chatImageBase64) return;
+
+      const lang = document.getElementById('aiLang').value;
+      appendChatMsg('user', (chatImageBase64 ? '📷 [Error Screenshot] ' : '') + (text || 'Is screenshot da error samjhao te fix daso.'));
+      input.value = '';
+
+      const parts = [{
+        text: `You are Smart CSC Hub AI Guide for Punjab & India government services (Aadhaar, PAN, e-Sewa Punjab, Parivahan, PSPCL, Sarkari/Private jobs).
+Reply in clear, simple ${lang}. Give short, numbered step-by-step instructions. If an error screenshot is attached, explain what the error means and exact steps to fix it (mentioning our built-in Photo Resizer or PDF Converter if file size/format is the issue).
+User Question: ${text || 'Please read this screenshot error and explain how to fix it step by step.'}`
+      }];
+      if (chatImageBase64) {
+        parts.push({ inline_data: { mime_type: chatImageMime, data: chatImageBase64 } });
+        clearChatImage();
+      }
+
+      const loadingEl = appendChatMsg('ai', '⏳ Soch reha haan...');
+      try {
+        const reply = await callBackendGemini(parts, false);
+        loadingEl.remove();
+        appendChatMsg('ai', formatSimpleMarkdown(reply), reply.replace(/[*#_`]/g, ''));
+      } catch (err) {
+        loadingEl.innerHTML = `<span class="text-rose-600 font-bold">❌ Error: ${err.message}</span>`;
+      }
+    }
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { showToast('Voice input is browser ch supported nahi hai.'); return; }
+      const btn = document.getElementById('micBtn');
+      if (recognition) { recognition.stop(); recognition = null; btn.classList.remove('bg-rose-500', 'text-white'); return; }
+      recognition = new SpeechRec();
+      const langVal = document.getElementById('aiLang').value;
+      recognition.lang = langVal.includes('Punjabi') ? 'pa-IN' : langVal.includes('Hindi') ? 'hi-IN' : 'en-IN';
+      btn.classList.add('bg-rose-500', 'text-white');
+      showToast('🎙️ Bolo... main sun reha haan');
+      recognition.onresult = (e) => {
+        document.getElementById('chatInput').value = e.results[0][0].transcript;
+        btn.classList.remove('bg-rose-500', 'text-white');
+        recognition = null;
+      };
+      recognition.onerror = () => { btn.classList.remove('bg-rose-500', 'text-white'); recognition = null; };
+      recognition.onend = () => { btn.classList.remove('bg-rose-500', 'text-white'); recognition = null; };
+      recognition.start();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.slice(0, 600));
+      const langVal = document.getElementById('aiLang').value;
+      u.lang = langVal.includes('Punjabi') ? 'pa-IN' : langVal.includes('Hindi') ? 'hi-IN' : 'en-IN';
+      window.speechSynthesis.speak(u);
+    }
+
+    // ==================== ADMIN ====================
+    function openAdminModal() { document.getElementById('adminModal').classList.remove('hidden'); }
+    function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
+    function saveCustomItem() {
+      const type = document.getElementById('addType').value;
+      const title = document.getElementById('addTitle').value.trim();
+      const url = document.getElementById('addUrl').value.trim();
+      const sub = document.getElementById('addSub').value.trim();
+      const docs = document.getElementById('addDocs').value.split(',').map(x => x.trim()).filter(Boolean);
+      if (!title || !url) { showToast('Title te Official URL zaroori hai!'); return; }
+
+      if (type === 'service') {
+        const arr = getCustomServices();
+        arr.unshift({ id: 'custom_' + Date.now(), icon: '⭐', cat: sub || 'Custom', title, desc: 'Added via Admin Panel', url, docs: docs.length ? docs : ['Aadhaar Card'], steps: ['Official portal kholo te details bharo.'] });
+        localStorage.setItem('csc_custom_services', JSON.stringify(arr));
+        renderCategories(); renderServices();
+      } else {
+        const arr = getCustomJobs();
+        arr.unshift({ title, type: 'Custom Job', qual: sub || 'Check Official Portal', url, note: docs.join(', ') });
+        localStorage.setItem('csc_custom_jobs', JSON.stringify(arr));
+        renderCuratedJobs();
+      }
+      document.getElementById('addTitle').value = '';
+      document.getElementById('addUrl').value = '';
+      document.getElementById('addSub').value = '';
+      document.getElementById('addDocs').value = '';
+      closeAdminModal();
+      showToast('✅ Successfully added!');
+    }
+
+    // ==================== OFFLINE TOOL 1: PHOTO RESIZER ====================
+    function loadResizeImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => { loadedResizeImg = img; updateResizedPreview(); };
+      img.src = URL.createObjectURL(file);
+    }
+    function applyPreset(w, h, q) {
+      document.getElementById('resW').value = w;
+      document.getElementById('resH').value = h;
+      document.getElementById('resQ').value = q;
+      document.getElementById('qualVal').textContent = q;
+      updateResizedPreview();
+    }
+    function updateResizedPreview() {
+      if (!loadedResizeImg) return;
+      const w = parseInt(document.getElementById('resW').value) || 213;
+      const h = parseInt(document.getElementById('resH').value) || 213;
+      const q = (parseInt(document.getElementById('resQ').value) || 80) / 100;
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(loadedResizeImg, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', q);
+      const kb = Math.round((dataUrl.length * 3 / 4) / 1024);
+      document.getElementById('resizedPreviewImg').src = dataUrl;
+      document.getElementById('resizedInfo').textContent = `${w} × ${h} px • ~${kb} KB`;
+      document.getElementById('downloadResizedBtn').href = dataUrl;
+      document.getElementById('resizePreviewBox').classList.remove('hidden');
+    }
+
+    // ==================== OFFLINE TOOL 2: IMAGES TO PDF ====================
+    function addPdfImages(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => { pdfImages.push(reader.result); renderPdfList(); };
+        reader.readAsDataURL(file);
+      });
+    }
+    function renderPdfList() {
+      const box = document.getElementById('pdfPreviewList');
+      box.innerHTML = pdfImages.map((src, i) => `
+        <div class="relative bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-center">
+          <img src="${src}" class="w-full h-24 object-contain rounded-lg bg-white" />
+          <div class="flex items-center justify-between mt-1.5 gap-1">
+            <button onclick="movePdfImg(${i}, -1)" class="px-2 py-0.5 bg-slate-200 rounded text-xs font-bold">◀</button>
+            <span class="text-[10px] font-bold text-slate-500">P${i + 1}</span>
+            <button onclick="movePdfImg(${i}, 1)" class="px-2 py-0.5 bg-slate-200 rounded text-xs font-bold">▶</button>
+            <button onclick="pdfImages.splice(${i},1); renderPdfList();" class="px-1.5 py-0.5 bg-rose-100 text-rose-600 rounded text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function movePdfImg(i, dir) {
+      const ni = i + dir;
+      if (ni < 0 || ni >= pdfImages.length) return;
+      [pdfImages[i], pdfImages[ni]] = [pdfImages[ni], pdfImages[i]];
+      renderPdfList();
+    }
+    function clearPdfImages() { pdfImages = []; document.getElementById('pdfInput').value = ''; renderPdfList(); }
+    function generatePDF() {
+      if (!pdfImages.length) { showToast('Pehla images select karo!'); return; }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      pdfImages.forEach((imgData, idx) => {
+        if (idx > 0) pdf.addPage();
+        const props = pdf.getImageProperties(imgData);
+        const pw = pdf.internal.pageSize.getWidth() - 16;
+        const ph = (props.height * pw) / props.width;
+        const maxH = pdf.internal.pageSize.getHeight() - 16;
+        const finalH = ph > maxH ? maxH : ph;
+        const finalW = ph > maxH ? (props.width * maxH) / props.height : pw;
+        pdf.addImage(imgData, 'JPEG', (210 - finalW) / 2, 8, finalW, finalH);
+      });
+      pdf.save('csc-documents.pdf');
+      showToast('📄 PDF Downloaded!');
+    }
+
+    // ==================== INIT ====================
+    renderCategories();
+    renderServices();
+    renderCuratedJobs();
+    renderSavedLiveJobs();
+  </script>
+</body>
+</html>
